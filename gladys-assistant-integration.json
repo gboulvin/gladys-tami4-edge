@@ -4,176 +4,412 @@
   "name": "Tami4 Edge",
   "description": {
     "en": "Tami4 Edge and Edge+ water dispensers: drink preparation, filter, water quality",
-    "fr": "Intégration Tami4 Edge pour Gladys Assistant.",
-    "de": "Tami4 Edge-Integration für Gladys Assistant.",
-    "es": "Integración de Tami4 Edge para Gladys Assistant."
+    "fr": "Fontaines Tami4 Edge et Edge+ : boissons, état du filtre et de la lampe UV",
+    "de": "Tami4 Edge und Edge+ Wasserspender: Getränke, Filter- und UV-Lampenstatus",
+    "es": "Dispensadores Tami4 Edge y Edge+: bebidas, estado del filtro y de la lámpara UV"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-tami4-edge:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-tami4-edge/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Tami4 has no local API: the dispenser is reached through the Tami4 cloud. Sign-in needs an SMS code and a reCAPTCHA, so generate a refresh token once with the Tami4EdgeAPI library and paste it below (see the documentation).",
+        "fr": "Tami4 n'a pas d'API locale : la fontaine passe par le cloud Tami4. La connexion exige un SMS et un reCAPTCHA : générez une fois un jeton (refresh token) avec la bibliothèque Tami4EdgeAPI et collez-le ci-dessous (voir la documentation).",
+        "de": "Tami4 hat keine lokale API: Der Spender wird über die Tami4-Cloud erreicht. Die Anmeldung braucht einen SMS-Code und ein reCAPTCHA: Erzeugen Sie einmalig ein Refresh-Token mit der Bibliothek Tami4EdgeAPI und fügen Sie es unten ein (siehe Dokumentation).",
+        "es": "Tami4 no tiene API local: el dispensador se alcanza a través de la nube de Tami4. El inicio de sesión requiere un SMS y un reCAPTCHA: genere una vez un token de actualización con la biblioteca Tami4EdgeAPI y péguelo abajo (vea la documentación)."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/Guy293/Tami4EdgeAPI",
+          "label": {
+            "en": "Tami4EdgeAPI library",
+            "fr": "Bibliothèque Tami4EdgeAPI",
+            "de": "Bibliothek Tami4EdgeAPI",
+            "es": "Biblioteca Tami4EdgeAPI"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "refresh_token",
+      "type": "secret",
+      "label": {
+        "en": "Refresh token",
+        "fr": "Jeton (refresh token)",
+        "de": "Refresh-Token",
+        "es": "Token de actualización"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Token generated with the Tami4EdgeAPI library. A new one replaces the stored one.",
+        "fr": "Jeton généré avec la bibliothèque Tami4EdgeAPI. Un nouveau remplace celui mémorisé.",
+        "de": "Mit der Bibliothek Tami4EdgeAPI erzeugtes Token. Ein neues ersetzt das gespeicherte.",
+        "es": "Token generado con la biblioteca Tami4EdgeAPI. Uno nuevo reemplaza el guardado."
+      },
+      "required": true
     },
     {
-      "key": "longitude",
+      "key": "alert_days",
       "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Replacement alert (days)",
+        "fr": "Alerte de remplacement (jours)",
+        "de": "Austauschwarnung (Tage)",
+        "es": "Alerta de reemplazo (días)"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "The replacement trigger fires when the filter or the UV lamp has this many days left or fewer.",
+        "fr": "Le déclencheur de remplacement part quand le filtre ou la lampe UV a ce nombre de jours restants ou moins.",
+        "de": "Der Austausch-Auslöser feuert, wenn für Filter oder UV-Lampe höchstens so viele Tage übrig sind.",
+        "es": "El activador de reemplazo se dispara cuando al filtro o a la lámpara UV le quedan estos días o menos."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 14,
+      "min": 0,
+      "max": 365
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the dispenser is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de la fontaine, en secondes (une minute minimum).",
+        "de": "Wie oft der Spender gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura del dispensador, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 900,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "replacement_due",
+      "label": {
+        "en": "Replacement due",
+        "fr": "Remplacement à prévoir",
+        "de": "Austausch fällig",
+        "es": "Reemplazo próximo"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The filter or the UV lamp is about to need replacing.",
+        "fr": "Le filtre ou la lampe UV doit bientôt être remplacé.",
+        "de": "Filter oder UV-Lampe müssen bald ausgetauscht werden.",
+        "es": "El filtro o la lámpara UV pronto deben reemplazarse."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Dispenser",
+            "fr": "Fontaine",
+            "de": "Spender",
+            "es": "Dispensador"
+          }
         },
         {
-          "key": "target",
+          "key": "part",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Part",
+            "fr": "Pièce",
+            "de": "Teil",
+            "es": "Pieza"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "filter",
+              "label": {
+                "en": "Filter",
+                "fr": "Filtre",
+                "de": "Filter",
+                "es": "Filtro"
+              }
+            },
+            {
+              "value": "uv",
+              "label": {
+                "en": "UV lamp",
+                "fr": "Lampe UV",
+                "de": "UV-Lampe",
+                "es": "Lámpara UV"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "part",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Part (filter or uv)",
+            "fr": "Pièce (filter ou uv)",
+            "de": "Teil (filter oder uv)",
+            "es": "Pieza (filter o uv)"
+          }
+        },
+        {
+          "key": "days_left",
+          "type": "number",
+          "label": {
+            "en": "Days left",
+            "fr": "Jours restants",
+            "de": "Verbleibende Tage",
+            "es": "Días restantes"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_changed",
+      "label": {
+        "en": "Connection changed",
+        "fr": "Connexion modifiée",
+        "de": "Verbindung geändert",
+        "es": "Conexión cambiada"
+      },
+      "description": {
+        "en": "The dispenser went online or offline in the Tami4 cloud.",
+        "fr": "La fontaine est passée en ligne ou hors ligne dans le cloud Tami4.",
+        "de": "Der Spender ist in der Tami4-Cloud online oder offline gegangen.",
+        "es": "El dispensador se conectó o desconectó en la nube de Tami4."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Dispenser",
+            "fr": "Fontaine",
+            "de": "Spender",
+            "es": "Dispensador"
+          }
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
+          "options": [
+            {
+              "value": "online",
+              "label": {
+                "en": "Online",
+                "fr": "En ligne",
+                "de": "Online",
+                "es": "En línea"
+              }
+            },
+            {
+              "value": "offline",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Sin conexión"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "State (online or offline)",
+            "fr": "État (online ou offline)",
+            "de": "Zustand (online oder offline)",
+            "es": "Estado (online u offline)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "prepare_drink",
+      "label": {
+        "en": "Prepare a drink",
+        "fr": "Préparer une boisson",
+        "de": "Getränk zubereiten",
+        "es": "Preparar una bebida"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Prepare one of the drinks saved in the Tami4 app, by name.",
+        "fr": "Prépare une boisson enregistrée dans l'app Tami4, par son nom.",
+        "de": "Bereitet ein in der Tami4-App gespeichertes Getränk nach Namen zu.",
+        "es": "Prepara una bebida guardada en la app Tami4, por su nombre."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "drink",
+          "type": "string",
+          "label": {
+            "en": "Drink name",
+            "fr": "Nom de la boisson",
+            "de": "Name des Getränks",
+            "es": "Nombre de la bebida"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "prepared",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Drink started",
+            "fr": "Boisson lancée",
+            "de": "Getränk gestartet",
+            "es": "Bebida iniciada"
+          }
+        },
+        {
+          "key": "drink",
+          "type": "string",
+          "label": {
+            "en": "Drink name",
+            "fr": "Nom de la boisson",
+            "de": "Name des Getränks",
+            "es": "Nombre de la bebida"
+          }
+        }
+      ]
+    },
+    {
+      "key": "boil_water",
+      "label": {
+        "en": "Boil water",
+        "fr": "Chauffer l'eau",
+        "de": "Wasser erhitzen",
+        "es": "Calentar agua"
+      },
+      "description": {
+        "en": "Start heating the water of the dispenser.",
+        "fr": "Lance le chauffage de l'eau de la fontaine.",
+        "de": "Startet das Erhitzen des Wassers im Spender.",
+        "es": "Inicia el calentamiento del agua del dispensador."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "started",
+          "type": "boolean",
+          "label": {
+            "en": "Heating started",
+            "fr": "Chauffe lancée",
+            "de": "Erhitzen gestartet",
+            "es": "Calentamiento iniciado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_status",
+      "label": {
+        "en": "Refresh the status",
+        "fr": "Rafraîchir l'état",
+        "de": "Status aktualisieren",
+        "es": "Actualizar el estado"
+      },
+      "description": {
+        "en": "Read the dispenser now and update its values.",
+        "fr": "Lit la fontaine maintenant et met ses valeurs à jour.",
+        "de": "Liest den Spender jetzt und aktualisiert seine Werte.",
+        "es": "Lee el dispensador ahora y actualiza sus valores."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "connected",
+          "type": "boolean",
+          "label": {
+            "en": "Online",
+            "fr": "En ligne",
+            "de": "Online",
+            "es": "En línea"
+          }
+        },
+        {
+          "key": "filter_days_left",
+          "type": "number",
+          "label": {
+            "en": "Filter days left",
+            "fr": "Jours restants du filtre",
+            "de": "Verbleibende Filtertage",
+            "es": "Días restantes del filtro"
+          }
+        },
+        {
+          "key": "uv_days_left",
+          "type": "number",
+          "label": {
+            "en": "UV lamp days left",
+            "fr": "Jours restants de la lampe UV",
+            "de": "Verbleibende UV-Lampentage",
+            "es": "Días restantes de la lámpara UV"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "dispenser_status",
+      "label": {
+        "en": "Tami4 dispenser",
+        "fr": "Fontaine Tami4",
+        "de": "Tami4-Spender",
+        "es": "Dispensador Tami4"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Connection, filter, UV lamp and filtered water, with boil and drink buttons.",
+        "fr": "Connexion, filtre, lampe UV et eau filtrée, avec boutons chauffe et boissons.",
+        "de": "Verbindung, Filter, UV-Lampe und gefiltertes Wasser, mit Tasten für Erhitzen und Getränke.",
+        "es": "Conexión, filtro, lámpara UV y agua filtrada, con botones de calentar y bebidas."
+      },
+      "icon": "droplet",
+      "action_timeout_seconds": 30
     }
   ]
 }

@@ -1,41 +1,55 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions (SDK v0.14+, Gladys 5.1+): what a scene can ask the dispenser.
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Each one is declared in the manifest `scene_actions` and handled here by the
+// same `key`. Fields arrive resolved; the resolved object holds the declared
+// `outputs` (scalars). Throwing fails this action only. The triggers are the
+// other direction, see src/devices/dispenser.js.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { dispenser } from './devices/dispenser.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+/**
+ * Find a drink by its name (case-insensitive) or by its Tami4 id.
+ * @returns {{ id: string, name: string } | undefined}
+ */
+export function findDrink(status, wanted) {
+  const text = String(wanted ?? '')
+    .trim()
+    .toLowerCase();
+  return status.drinks.find(
+    (drink) => drink.id.toLowerCase() === text || drink.name.toLowerCase() === text,
+  );
+}
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async prepare_drink(gladys, { fields, runtime }) {
+    const status = await runtime.client.getStatus();
+    const drink = findDrink(status, fields.drink);
+    if (!drink) {
+      const known = status.drinks.map((d) => d.name).join(', ') || 'none';
+      throw new Error(`Unknown drink "${fields.drink}". Known drinks: ${known}`);
+    }
+    logger.info(`Scene action prepare_drink <- ${drink.name}`);
+    await runtime.client.prepareDrink(drink.id);
+    return { prepared: true, drink: drink.name };
+  },
+
+  async boil_water(gladys, { runtime }) {
+    logger.info('Scene action boil_water');
+    const started = await runtime.client.boilWater();
+    return { started };
+  },
+
+  async refresh_status(gladys, { runtime }) {
+    const status = await dispenser.refresh(gladys, runtime);
+    return {
+      connected: status.connected,
+      filter_days_left: status.filter.daysLeft,
+      uv_days_left: status.uv.daysLeft,
+    };
   },
 };
