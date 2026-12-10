@@ -13,5 +13,13 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Tami4 Edge integration, created from the Gladys JavaScript template.
+- Tami4 cloud client: the refresh token is pasted in the configuration, the access token is renewed automatically and the rotated refresh token is kept in `/data`.
+- Dispenser device: "Boil water" switch, days before the filter and UV lamp replacements, liters filtered, cloud / unreachable connection badge.
+- Scene triggers `replacement_due` and `connection_changed`, scene actions `prepare_drink`, `boil_water` and `refresh_status`, and the `dispenser_status` dashboard widget.
+- "Test the connection" button, and the documentation and manifest texts in English, French, German and Spanish.
+
+### Removed
+
+- The template demo devices, weather provider, scene entries and widget.
 
 [Unreleased]: https://github.com/gboulvin/gladys-tami4-edge/commits/main

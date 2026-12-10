@@ -1,21 +1,58 @@
 # Tami4 Edge
 
-Integración de Tami4 Edge para Gladys Assistant.
+Dispensadores Tami4 Edge y Edge+: bebidas, estado del filtro y de la lámpara UV
+
+La integración usa la **nube de Tami4** (el dispensador no tiene API local), así que necesita conexión a internet y su cuenta de Tami4.
 
 ## Instalación
 
 1. En Gladys, abra **Integraciones** y luego la tienda de integraciones externas.
 2. Busque **Tami4 Edge** y haga clic en **Instalar**.
-3. Espere a que el contenedor arranque: la integración aparece en la lista.
+3. Espere a que arranque el contenedor: la integración aparece en la lista.
+
+## Obtener su token de actualización
+
+Tami4 inicia sesión con un código SMS y un reCAPTCHA de Google, que un contenedor no puede resolver. Genere **una sola vez** un **token de actualización** en su ordenador y péguelo en Gladys:
+
+1. Instale Python 3 y luego `pip install Tami4EdgeAPI`.
+2. Ejecute `python -c "from Tami4EdgeAPI import Tami4EdgeAPI as A; A.request_otp('+972...')"` con su número en formato internacional y escriba el código recibido por SMS con `A.submit_otp('+972...', 123456)`: devuelve su token. Detalles en la página de [Tami4EdgeAPI](https://github.com/Guy293/Tami4EdgeAPI).
+3. Mantenga el token en secreto: da acceso a su cuenta de Tami4.
 
 ## Configuración
 
-Abra la pestaña **Configuración** de la integración y rellene los campos solicitados. Cada campo se explica directamente en la pantalla. Guarde: la integración se conecta y muestra su estado.
+Abra la pestaña **Configuración** de la integración:
+
+- **Token de actualización**: pegue el token. Un token nuevo pegado más tarde reemplaza el guardado.
+- **Alerta de reemplazo (días)**: el activador de reemplazo se dispara cuando al filtro o a la lámpara UV le quedan estos días o menos (14 por defecto).
+- **Intervalo de actualización (s)**: frecuencia de lectura del dispensador (900 por defecto, mínimo un minuto).
+
+Haga clic en **Probar la conexión** para comprobar el token: el mensaje indica el nombre del dispensador y los días que faltan para cada reemplazo. La integración renueva sola el token de acceso y guarda el último token de actualización en su propio almacenamiento.
 
 ## Uso
 
-Los dispositivos encontrados por la integración aparecen en Gladys. Puede añadirlos a sus paneles y usarlos en sus escenas.
+Abra la pestaña **Descubrimiento** y añada el dispensador. Tiene cuatro funciones:
+
+- **Boil water** (calentar agua): un interruptor. Encenderlo inicia el calentamiento. La nube no informa del estado de calentamiento: el interruptor no tiene retorno de estado y apagarlo no hace nada.
+- **Días hasta el reemplazo del filtro** y **de la lámpara UV**.
+- **Agua filtrada**: litros que han pasado por el filtro actual.
+
+La insignia de conexión muestra **cloud**, o **unreachable** cuando el dispensador está sin conexión en la nube de Tami4. Solo se gestiona el primer dispensador de la cuenta, como en la app de Tami4.
+
+## Escenas y paneles
+
+**Activadores**
+
+- **Reemplazo próximo**: se dispara una vez cuando el filtro o la lámpara UV alcanzan el umbral de alerta. Filtre por dispensador y pieza; variables `part` (`filter` o `uv`) y `days_left`. Solo vuelve a dispararse tras reemplazar la pieza.
+- **Conexión cambiada**: se dispara cuando el dispensador se conecta o desconecta. Filtre por el nuevo estado; variable `state` (`online` u `offline`).
+
+**Acciones**
+
+- **Preparar una bebida**: escriba el nombre de una bebida guardada en la app de Tami4 (da igual mayúsculas o minúsculas; el identificador Tami4 de la bebida también sirve). Salidas: `prepared`, `drink`.
+- **Calentar agua**: salida `started` (falso si el agua ya se está calentando).
+- **Actualizar el estado**: lee el dispensador ahora. Salidas: `connected`, `filter_days_left`, `uv_days_left`.
+
+**Widget**: el widget **Dispensador Tami4** muestra los días restantes del filtro y de la lámpara UV, los litros filtrados y la conexión, con un botón para calentar agua y botones para sus tres primeras bebidas.
 
 ## Ayuda
 
-¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra un issue en el [repositorio de GitHub](https://github.com/gboulvin/gladys-tami4-edge/issues).
+¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra una incidencia en el [repositorio de GitHub](https://github.com/gboulvin/gladys-tami4-edge/issues). No publique nunca su token.
