@@ -21,7 +21,11 @@ test('the store file is readable by its owner only', () => {
 
 test('an unreadable file starts an empty store, and an unwritable path keeps the value in memory', () => {
   const file = tempFile();
-  const store = createStore('/proc/does-not-exist/tami4.json');
+  // A regular file as the parent directory makes every write fail (ENOTDIR).
+  // Never use a /proc path: mkdirSync({ recursive: true }) there never returns.
+  const blocker = join(mkdtempSync(join(tmpdir(), 'tami4-store-')), 'not-a-dir');
+  writeFileSync(blocker, '');
+  const store = createStore(join(blocker, 'tami4.json'));
   store.set('k', 'v');
   assert.equal(store.get('k'), 'v');
   const dir = mkdtempSync(join(tmpdir(), 'tami4-store-'));
